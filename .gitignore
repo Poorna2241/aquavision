@@ -1,0 +1,22 @@
+# Datasets (store on Kaggle/Google Drive instead)
+data/raw/
+data/processed/
+*.jpg
+*.jpeg
+*.png
+!frontend/public/*.png
+
+# Large model weights (share via GitHub Releases or Google Drive)
+*.keras
+*.h5
+
+# Python environments
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+.env
