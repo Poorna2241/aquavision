@@ -394,4 +394,6 @@ The goal of AquaVision is to make aquarium fish identification and responsible f
 By combining deep learning-based image recognition with a structured fish care database, AquaVision aims to help aquarium enthusiasts identify fish species accurately and receive reliable, species-specific aquarium care recommendations.
 
 **AquaVision — Smarter Fish Recognition, Better Aquarium Care.**
-jjjjjj
+
+ndeje
+jedwjk
