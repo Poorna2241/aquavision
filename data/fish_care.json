@@ -1,0 +1,68 @@
+{
+  "betta": {
+    "common_name": "Betta Fish (Siamese Fighting Fish)",
+    "scientific_name": "Betta splendens",
+    "temperament": "Aggressive (keep males alone)",
+    "min_tank_liters": 20,
+    "temperature_c": "25°C - 28°C",
+    "ph_range": "6.5 - 7.5",
+    "diet": "Carnivore (high-protein betta pellets, frozen or freeze-dried bloodworms, brine shrimp)",
+    "tank_mates": "Best kept solo; in larger planted tanks (40L+), snails or calm shrimp may work depending on temperament.",
+    "care_tips": "Needs a heater and gentle filter flow since heavy currents stress long fins. Avoid fin-nipping fish or other male bettas."
+  },
+  "crayfish": {
+    "common_name": "Aquarium Crayfish",
+    "scientific_name": "Procambarus / Cherax spp.",
+    "temperament": "Semi-aggressive / Territorial",
+    "min_tank_liters": 75,
+    "temperature_c": "18°C - 24°C",
+    "ph_range": "6.8 - 7.8",
+    "diet": "Omnivore / Scavenger (sinking algae wafers, shrimp pellets, blanched zucchini or peas)",
+    "tank_mates": "Best kept alone; may catch and eat slow-moving or bottom-dwelling fish.",
+    "care_tips": "Use a tight-fitting lid because crayfish are escape artists. Provide caves and hiding spots, especially during molting, and avoid copper-based medications."
+  },
+  "discus": {
+    "common_name": "Discus Fish",
+    "scientific_name": "Symphysodon spp.",
+    "temperament": "Peaceful (shy, keep in groups of 5–6+)",
+    "min_tank_liters": 200,
+    "temperature_c": "28°C - 30°C",
+    "ph_range": "6.0 - 7.0",
+    "diet": "Carnivore / Omnivore (discus granules, frozen bloodworms, brine shrimp, beef heart mix)",
+    "tank_mates": "Cardinal tetras, Rummy-nose tetras, and peaceful Corydoras catfish that tolerate warm water.",
+    "care_tips": "Requires pristine, warm, soft water with very stable parameters and frequent weekly water changes (25–50%). Not typically recommended for beginners."
+  },
+  "goldfish": {
+    "common_name": "Goldfish",
+    "scientific_name": "Carassius auratus",
+    "temperament": "Peaceful",
+    "min_tank_liters": 75,
+    "temperature_c": "18°C - 22°C",
+    "ph_range": "7.0 - 8.0",
+    "diet": "Omnivore (sinking goldfish pellets, blanched shelled peas, spirulina flakes)",
+    "tank_mates": "Other goldfish varieties with similar swimming speeds (avoid mixing fast single-tails with slow fancy goldfish).",
+    "care_tips": "Cold-water fish that generally do not need a heater but produce heavy waste. Use strong filtration, perform regular water changes, and avoid small bowls."
+  },
+  "guppy": {
+    "common_name": "Guppy",
+    "scientific_name": "Poecilia reticulata",
+    "temperament": "Peaceful (active community fish)",
+    "min_tank_liters": 40,
+    "temperature_c": "22°C - 28°C",
+    "ph_range": "6.8 - 7.8",
+    "diet": "Omnivore (crushed tropical flakes, micro pellets, baby brine shrimp, daphnia)",
+    "tank_mates": "Platys, Mollies, Corydoras catfish, Neon Tetras, and mystery snails.",
+    "care_tips": "Hardy and beginner-friendly. Keep 2–3 females per male to reduce chasing stress, and add live plants if you want baby fry to survive."
+  },
+  "oscar": {
+    "common_name": "Oscar Cichlid",
+    "scientific_name": "Astronotus ocellatus",
+    "temperament": "Aggressive / Territorial (intelligent)",
+    "min_tank_liters": 280,
+    "temperature_c": "23°C - 27°C",
+    "ph_range": "6.0 - 7.5",
+    "diet": "Carnivore / Omnivore (large cichlid pellets, krill, earthworms, occasional blanched veggies)",
+    "tank_mates": "Other large, sturdy fish only (e.g., Plecos, Silver Dollars, or Severums) in very large tanks.",
+    "care_tips": "Grows quickly up to 30+ cm and creates heavy waste. Needs oversized filtration, sturdy decor (they rearrange gravel), and a tight lid."
+  }
+}
