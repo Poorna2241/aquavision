@@ -1,0 +1,88 @@
+name: AquaVision CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  python-and-data-checks:
+    name: Python Syntax & Care DB Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check Python syntax
+        run: |
+          python -m compileall -q ml_pipeline backend/app
+
+      - name: Validate fish_care.json against class_names.json
+        run: |
+          python -c '
+          import json, os, sys
+
+          care_path = "data/fish_care.json"
+          classes_path = "models/class_names.json"
+
+          if not os.path.exists(care_path) or os.path.getsize(care_path) == 0:
+              print(f"ERROR: {care_path} is missing or empty.")
+              sys.exit(1)
+
+          if not os.path.exists(classes_path) or os.path.getsize(classes_path) == 0:
+              print(f"ERROR: {classes_path} is missing or empty.")
+              sys.exit(1)
+
+          with open(care_path, "r", encoding="utf-8") as f:
+              care = json.load(f)
+
+          with open(classes_path, "r", encoding="utf-8") as f:
+              classes = json.load(f)
+
+          missing = [c for c in classes if c not in care]
+          if missing:
+              print(f"ERROR: Missing keys in {care_path}: {missing}")
+              sys.exit(1)
+
+          print(f"OK: All {len(classes)} species keys match between {classes_path} and {care_path}.")
+          '
+
+  frontend-build:
+    name: React Frontend Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check if frontend is initialized
+        id: check_frontend
+        run: |
+          if [ -f "frontend/package.json" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "frontend/package.json not found yet — skipping build."
+          fi
+
+      - name: Install dependencies
+        if: steps.check_frontend.outputs.exists == 'true'
+        working-directory: frontend
+        run: npm install
+
+      - name: Build production bundle
+        if: steps.check_frontend.outputs.exists == 'true'
+        working-directory: frontend
+        run: npm run build
