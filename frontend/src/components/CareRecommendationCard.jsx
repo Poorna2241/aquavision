@@ -56,7 +56,7 @@ export default function CareRecommendationCard({ result, preview }) {
       ) : (
         <div className="care-warning"><Icon name="info" size={20}/><p>Species identified, but no care profile is currently available for <strong>{species_key}</strong>.</p></div>
       )}
-      <p className="result-note"><Icon name="info" size={16}/> AI predictions can be wrong. Verify species and care requirements before changing your aquarium.</p>
+      <p className="result-note"><Icon name="info" size={16}/> Sometimes these predictions can be wrong. Verify species and care requirements before changing your aquarium.</p>
     </div>
   );
 }
