@@ -1,640 +1,271 @@
-# AquaVision: Deep Learning Fish Recognition & Care Recommendation System
+# AquaVision
 
-AquaVision is a deep learning-based aquarium fish recognition and care
-recommendation system. It identifies aquarium fish species from uploaded
-images using transfer learning (**MobileNetV2 / EfficientNet**) and
-provides tailored aquarium care instructions, including tank size, water
-temperature, pH range, diet, and tank-mate compatibility.
+**AquaVision** is a full-stack aquarium fish identification application powered by a TensorFlow deep-learning model. Upload or drag a fish photo into the React interface, and the FastAPI backend identifies the species and returns aquarium care guidance.
 
-This README explains how to set up the project, work with the team Git
-branches, and run the backend and frontend locally.
+<p align="center">
+  <img src="frontend/public/aquavision.png" alt="AquaVision" width="180">
+</p>
 
-------------------------------------------------------------------------
+## Features
 
-## Table of Contents
+- Image upload and drag-and-drop support
+- MobileNetV2-based 12-class fish species classifier
+- Confidence threshold to reject uncertain predictions
+- Tank size, temperature, pH, temperament, diet, and tank-mate recommendations
+- Responsive React and Vite interface
+- FastAPI health and prediction endpoints
+- Reusable ML pipeline for cleaning, training, and evaluation
+- GitHub Actions checks for Python syntax, care-data consistency, and frontend builds
 
-1.  [Project Folder Structure](#1-project-folder-structure)
-2.  [Important Rules for Large
-    Files](#2-important-rules-for-large-files)
-3.  [Local Environment Setup](#3-local-environment-setup-first-time)
-4.  [Running the Application](#4-running-the-application-locally)
-5.  [Git Branching Structure & Team
-    Roles](#5-git-branching-structure--team-roles)
-6.  [Daily Git Workflow & Commands](#6-daily-git-workflow--commands)
-7.  [Team Collaboration Guidelines](#7-team-collaboration-guidelines)
-8.  [Project Development Workflow](#8-project-development-workflow)
-9.  [Technology Stack](#9-technology-stack)
-10. [Important Notes &
-    Troubleshooting](#10-important-notes--troubleshooting)
-11. [Project Goal](#11-project-goal)
+## Supported Species
 
-------------------------------------------------------------------------
+Angelfish, Arowana, Betta Fish, Carp/Koi, Freshwater Crayfish, Discus, Flowerhorn Cichlid, Goldfish, Gourami, Guppy, Oscar Fish, and Snakehead.
 
-## 1. Project Folder Structure
+## Tech Stack
 
-``` text
+| Layer | Technology |
+|---|---|
+| Frontend | React 19, Vite 8, JavaScript, CSS |
+| Backend | Python, FastAPI, Uvicorn |
+| ML | TensorFlow/Keras, MobileNetV2 |
+| Image processing | Pillow, NumPy |
+| Deployment | Vercel frontend; FastAPI backend on a Python-compatible host |
+| CI | GitHub Actions |
+
+## How It Works
+
+1. The user uploads an image in the React application.
+2. The frontend sends the image to `POST /predict` as multipart form data.
+3. FastAPI resizes the image to `224 x 224` pixels and converts it to RGB.
+4. The Keras model generates probabilities for the 12 species.
+5. Predictions below the `65%` confidence threshold are marked as uncertain.
+6. The UI displays the matched care profile from `data/fish_care.json`.
+
+## Project Structure
+
+```text
 aquavision/
-├── .github/
-│   └── workflows/                  # CI checks on pull requests
-├── data/
-│   ├── raw/                        # [Git Ignored] Original Kaggle dataset downloads
-│   ├── processed/                  # [Git Ignored] Cleaned 80/20 train & val splits
-│   └── fish_care.json              # Shared care database (keys must match model class_names)
-├── notebooks/
-│   ├── 01_data_exploration.ipynb
-│   └── 02_model_training.ipynb     # Run on Google Colab (T4 GPU) to train & export .keras model
-├── ml_pipeline/
-│   ├── clean_dataset.py            # Removes corrupted/duplicate images & splits train/val
-│   ├── train.py                    # Model training pipeline
-│   └── evaluate.py                 # Validation accuracy & confusion matrix generator
-├── models/
-│   └── .gitkeep                    # Place trained aquavision_model.keras here locally
+├── frontend/
+│   ├── public/                  # Images and public assets
+│   └── src/
+│       ├── components/          # Upload and care recommendation components
+│       ├── App.jsx
+│       └── App.css
 ├── backend/
 │   ├── app/
-│   │   ├── main.py                 # FastAPI server (POST /predict endpoint)
-│   │   ├── predictor.py             # Image preprocessing & model inference
-│   │   └── schemas.py               # Request/response schemas
-│   └── requirements.txt             # Python dependencies
-└── frontend/
-    ├── public/
-    └── src/
-        ├── components/             # ImageDropzone.jsx, CareRecommendationCard.jsx
-        ├── App.jsx
-        └── main.jsx
+│   │   ├── main.py              # FastAPI application
+│   │   ├── predictor.py         # Model loading and image inference
+│   │   └── schemas.py           # API response schemas
+│   └── requirements.txt
+├── ml_pipeline/
+│   ├── clean_dataset.py         # Corruption and duplicate cleanup
+│   ├── prepare_data.py
+│   ├── train.py                 # MobileNetV2 training and fine-tuning
+│   └── evaluate.py
+├── models/
+│   ├── aquavision_model.keras
+│   └── class_names.json
+├── data/
+│   └── fish_care.json
+└── .github/workflows/ci.yml
 ```
 
-> **Note:** Run the backend and frontend commands from their respective
-> directories. The commands are shown in Section 4.
+## Local Setup
 
-------------------------------------------------------------------------
+### Prerequisites
 
-## 2. Important Rules for Large Files
+- Python 3.10 or newer
+- Node.js 20 or newer
+- npm
+- The trained model files in `models/`
 
-**Never commit large datasets or trained model files to Git.**
+### 1. Clone the Repository
 
-The following files and directories must remain Git-ignored:
-
--   `data/raw/`
--   `data/processed/`
--   `*.keras`
-
-Share the trained `aquavision_model.keras` file through Google Drive or
-GitHub Releases. Each team member should download it and place it inside
-the local `models/` directory.
-
-Also avoid committing your virtual environment (`venv/`),
-`node_modules/`, cache folders, or other generated files.
-
-------------------------------------------------------------------------
-
-## 3. Local Environment Setup (First-Time)
-
-Follow these steps once on your computer after accepting the GitHub
-collaborator invitation.
-
-### Step 1: Clone the Repository
-
-Open a terminal and run:
-
-``` bash
+```bash
 git clone https://github.com/Poorna2241/aquavision.git
 cd aquavision
 ```
 
-### Step 2: Create a Python Virtual Environment
+### 2. Start the Backend
 
-Run this from the project root (`aquavision/`):
-
-``` bash
-python -m venv venv
+```bash
+python -m venv .venv
 ```
 
-### Step 3: Activate the Virtual Environment
+Activate the environment:
 
-Choose the command for your terminal.
+**Windows PowerShell**
 
-**Windows (Git Bash):**
-
-``` bash
-source venv/Scripts/activate
+```powershell
+.venv\Scripts\Activate.ps1
 ```
 
-**Windows (PowerShell):**
+**Windows Git Bash or Linux/macOS**
 
-``` powershell
-.\venv\Scripts\Activate.ps1
+```bash
+source .venv/bin/activate
 ```
 
-**Ubuntu / Linux / macOS:**
+Install dependencies and start FastAPI:
 
-``` bash
-source venv/bin/activate
-```
-
-**Important:** Check that `(venv)` appears in your terminal prompt
-before installing Python dependencies or starting the backend.
-
-### Step 4: Install Python Dependencies
-
-Run this from the project root (`aquavision/`):
-
-``` bash
-pip install -r backend/requirements.txt
-```
-
-### Step 5: Install Frontend Dependencies
-
-Move into the frontend directory and install the Node.js packages:
-
-``` bash
-cd frontend
-npm install
-```
-
-After installation, return to the project root when you need to run
-root-level Git commands:
-
-``` bash
-cd ..
-```
-
-**Prerequisites:** Install Python and Node.js/npm on your computer
-before following these steps.
-
-### Step 6: Get the Trained Model File
-
-Download `aquavision_model.keras` from the Google Drive or GitHub
-Release location shared by the project team.
-
-Place it here:
-
-``` text
-aquavision/
-└── models/
-    └── aquavision_model.keras
-```
-
-The model file is not stored in the Git repository because it is a large
-file.
-
-------------------------------------------------------------------------
-
-## 4. Running the Application Locally
-
-To run AquaVision, start the backend and frontend in **two separate
-terminals**. Keep both terminals open while using the application.
-
-### Terminal 1 --- Backend (FastAPI)
-
-1.  Open the first terminal.
-2.  Navigate to the backend directory from the project root:
-
-``` bash
+```bash
+python -m pip install -r backend/requirements.txt
 cd backend
-```
-
-3.  Make sure your Python virtual environment is activated.
-4.  Start the FastAPI development server:
-
-``` bash
 uvicorn app.main:app --reload
 ```
 
-Keep this terminal running. The `--reload` option automatically restarts
-the server when backend code changes.
+The API will be available at `http://127.0.0.1:8000`.
 
-### Terminal 2 --- Frontend (Vite)
+- API documentation: `http://127.0.0.1:8000/docs`
+- Health check: `http://127.0.0.1:8000/health`
 
-1.  Open a **second terminal**. Do not stop the backend terminal.
-2.  Navigate to the frontend directory from the project root:
+### 3. Start the Frontend
 
-``` bash
+Open a second terminal:
+
+```bash
 cd frontend
-```
-
-3.  Start the Vite development server:
-
-``` bash
+npm install
 npm run dev
 ```
 
-Keep this terminal running while using the frontend.
+Vite will normally start the application at `http://localhost:5173`.
 
-### Important: Terminal Locations
+## Frontend Configuration
 
-Run each command from the correct directory:
+The frontend uses this environment variable:
 
-  Terminal   Working directory        Command
-  ---------- ------------------------ ---------------------------------
-  Backend    `aquavision/backend/`    `uvicorn app.main:app --reload`
-  Frontend   `aquavision/frontend/`   `npm run dev`
-
-**Do not run both commands in the same terminal.** The backend and
-frontend are separate development servers, so each needs its own
-terminal window.
-
-### Opening the Application
-
-After both servers start successfully:
-
--   Open the local frontend URL printed by Vite in the frontend terminal
-    (commonly `http://localhost:5173`).
--   The FastAPI server commonly runs at `http://127.0.0.1:8000`.
--   FastAPI's interactive API documentation is commonly available at
-    `http://127.0.0.1:8000/docs`.
-
-If your terminal displays a different URL or port, use the URL shown in
-the terminal. The frontend must be configured to send API requests to
-the correct backend address.
-
-### Stopping the Servers
-
-When you have finished testing, go to each terminal and press:
-
-``` text
-Ctrl + C
+```env
+VITE_API_URL=https://your-backend-domain.com
 ```
 
-This stops the server running in that terminal. Stop both servers
-separately.
+For local development, create `frontend/.env.local`:
 
-------------------------------------------------------------------------
-
-## 5. Git Branching Structure & Team Roles
-
-We use a **3-tier branching workflow** so teammates can work
-independently without overwriting each other's work.
-
-### Branch Structure
-
-``` text
-main (Production - only tested, demo-ready code)
- └── develop (Integration - teammates merge finished features here first)
-      ├── feat/data-pipeline   (Member 1: Dataset cleaning, splitting & fish_care.json)
-      ├── feat/ml-model        (Member 2: Model training, fine-tuning & evaluation)
-      ├── feat/backend-api     (Member 3: FastAPI server & prediction endpoint)
-      └── feat/frontend-ui     (Member 4: React upload UI & care display cards)
+```env
+VITE_API_URL=http://127.0.0.1:8000
 ```
 
-### Branch Responsibilities
+If `VITE_API_URL` is omitted, the frontend defaults to `http://127.0.0.1:8000`.
+Do not include a trailing `/` in the configured URL.
 
-  -----------------------------------------------------------------------
-  Branch                              Purpose
-  ----------------------------------- -----------------------------------
-  `main`                              Production branch for final demos
-                                      and submissions
+## API
 
-  `develop`                           Shared integration branch where
-                                      completed features are merged and
-                                      tested
+### `GET /health`
 
-  `feat/data-pipeline`                Member 1: Dataset cleaning,
-                                      splitting, and fish care database
-
-  `feat/ml-model`                     Member 2: Model training,
-                                      fine-tuning, and evaluation
-
-  `feat/backend-api`                  Member 3: FastAPI server and
-                                      prediction endpoint
-
-  `feat/frontend-ui`                  Member 4: React upload interface
-                                      and care recommendation cards
-  -----------------------------------------------------------------------
-
-### Important Branch Rules
-
--   **`main`:** Reserved for final demos and submissions. Never push
-    directly to `main`.
--   **`develop`:** Shared integration branch. Completed features must be
-    merged and tested here first.
--   **`feat/*`:** Individual team workspaces. Commit and push your work
-    only to your assigned feature branch.
-
-------------------------------------------------------------------------
-
-## 6. Daily Git Workflow & Commands
-
-Follow these steps regularly to keep your feature branch synchronized
-with the team's latest work.
-
-### A. Switch to Your Assigned Feature Branch
-
-After cloning the repository for the first time, fetch all remote
-branches:
-
-``` bash
-git fetch origin
+```json
+{
+  "status": "ok"
+}
 ```
 
-Switch to your assigned feature branch:
+### `POST /predict`
 
-``` bash
-git checkout feat/<your-branch-name>
+Send a multipart request with an image file:
+
+```bash
+curl -X POST "http://127.0.0.1:8000/predict" \
+  -F "file=@path/to/fish.jpg"
 ```
 
-Example:
+Successful response:
 
-``` bash
-git checkout feat/ml-model
+```json
+{
+  "identified": true,
+  "species_key": "betta",
+  "confidence": 96.42,
+  "care_guide": {
+    "common_name": "Betta Fish",
+    "scientific_name": "Betta splendens",
+    "temperament": "Aggressive (especially males)",
+    "min_tank_liters": 19,
+    "temperature_c": "24–27°C",
+    "ph_range": "6.5–7.5",
+    "diet": "Carnivore — betta pellets, frozen or freeze-dried bloodworms",
+    "tank_mates": "Suitable compatible species",
+    "care_tips": "Use gentle filtration and maintain stable warm water."
+  }
+}
 ```
 
-### B. Get the Latest Updates from `develop`
+Low-confidence responses set `identified` to `false` and include a guidance message.
 
-Run this before starting work each day and before opening a Pull
-Request.
+## Train the Model
 
-**Step 1: Save your current local changes.**
+Place the original, organized images in `data/raw/<species>/`. Then run:
 
-If you have changes to keep, commit them first:
-
-``` bash
-git add .
-git commit -m "wip: save current progress"
+```bash
+python -m pip install tensorflow-cpu pillow numpy imagehash scikit-learn
+python ml_pipeline/clean_dataset.py
+python ml_pipeline/train.py
+python ml_pipeline/evaluate.py
 ```
 
-If there are no changes to commit, skip this step.
+Training writes:
 
-**Step 2: Fetch the latest changes from GitHub.**
+- `models/aquavision_model.keras`
+- `models/class_names.json`
 
-``` bash
-git fetch origin
+The cleaning script creates an 80/20 train-validation split and removes corrupted and near-duplicate images. Model training uses MobileNetV2 ImageNet weights, classifier-head training, and fine-tuning.
+
+> Training may require TensorFlow GPU support or a cloud notebook for faster results. The final `.keras` model must remain compatible with the Keras version used by the backend.
+
+## Deploy the Frontend to Vercel
+
+1. Push the project to GitHub.
+2. Sign in to Vercel and choose **Add New > Project**.
+3. Import the AquaVision GitHub repository.
+4. Configure the project:
+   - **Framework Preset:** Vite
+   - **Root Directory:** `frontend`
+   - **Build Command:** `npm run build`
+   - **Output Directory:** `dist`
+   - **Install Command:** `npm install`
+5. Add `VITE_API_URL` in **Project Settings > Environment Variables**.
+6. Deploy.
+
+Set `VITE_API_URL` to the public HTTPS URL of the deployed FastAPI service. Vite variables are embedded in the browser bundle and must be configured again for preview and production environments.
+
+The backend is not connected to this Vercel frontend by default. Deploy FastAPI separately on a Python-compatible platform such as Render, Railway, Azure, or a dedicated server. If you deploy it on Vercel, you must configure a suitable Python/serverless entry point and account for TensorFlow cold starts and the hosting provider's file, memory, and timeout limits.
+
+For a Vercel deployment, configure CORS on FastAPI to allow the Vercel frontend domain instead of using wildcard origins in production.
+
+## Production Checks
+
+Before deploying changes:
+
+```bash
+python -m compileall -q ml_pipeline backend/app
+
+python -c "import json; classes=json.load(open('models/class_names.json')); care=json.load(open('data/fish_care.json')); missing=[c for c in classes if c not in care]; assert not missing, missing"
+
+cd frontend
+npm install
+npm run lint
+npm run build
 ```
 
-**Step 3: Merge the latest `develop` branch into your feature branch.**
+The GitHub Actions workflow in `.github/workflows/ci.yml` performs Python syntax, model/care-data key consistency, and frontend build checks.
 
-Make sure you are currently on your own feature branch, then run:
+## Contributing
 
-``` bash
-git merge origin/develop
-```
+1. Fork the repository.
+2. Create a feature branch:
+   ```bash
+   git checkout -b feature/your-feature
+   ```
+3. Make and test your changes.
+4. Commit with a clear message.
+5. Open a pull request against `main`.
 
-**If a merge conflict occurs:**
+## Important Notes
 
-1.  Open the conflicting files in VS Code.
-2.  Review the conflicting sections carefully.
-3.  Choose or combine the correct code.
-4.  Save the resolved files.
-5.  Stage and commit the resolved changes.
+- Predictions are educational and may be incorrect.
+- Care values should be verified against aquarium-specific guidance.
+- Some aquarium animals have specialized environmental needs.
+- Keep API keys and private credentials out of Git.
+- Data directories and generated assets may be large or ignored by Git.
 
-``` bash
-git add .
-git commit -m "chore: resolve merge conflicts with develop"
-```
+## Author
 
-If you are unsure how to resolve a conflict, ask the teammate
-responsible for that file before accepting or deleting changes.
-
-### C. Get Latest Code from Another Teammate's Branch (If Needed)
-
-For example, if you need `fish_care.json` from the data pipeline
-teammate, fetch and merge their branch:
-
-``` bash
-git fetch origin
-git merge origin/feat/data-pipeline
-```
-
-This merges that branch's changes into your **current branch**. Make
-sure you are on the correct branch before running the command.
-
-### D. Using VS Code's "Synchronize Changes" Button Properly
-
-**Important:** Clicking **Synchronize Changes** in VS Code synchronizes
-your current local branch with its own remote branch on GitHub.
-
-Example:
-
-``` text
-feat/ml-model ↔ origin/feat/ml-model
-```
-
-It does **not** automatically bring in new code that teammates have
-merged into `develop`.
-
-To merge `develop` updates using the VS Code interface:
-
-1.  Open the Source Control tab (`Ctrl + Shift + G`).
-2.  Click `...` (More Actions).
-3.  Select **Pull, Push** → **Fetch**.
-4.  Click `...` again.
-5.  Select **Branch** → **Merge...**.
-6.  Select `origin/develop`.
-7.  Wait for the merge to complete.
-8.  Resolve any merge conflicts if necessary.
-9.  Click **Synchronize Changes** to push the updated feature branch to
-    its remote branch.
-
-### E. Push Your Work & Open a Pull Request (PR)
-
-When your feature or task is ready to share with the team, stage and
-commit your changes:
-
-``` bash
-git add .
-git commit -m "feat: clear summary of what you added"
-```
-
-Push your feature branch to GitHub:
-
-``` bash
-git push origin feat/<your-branch-name>
-```
-
-**Open a Pull Request on GitHub:**
-
-1.  Open the AquaVision repository on GitHub.
-2.  Navigate to the **Pull Requests** tab.
-3.  Click **New pull request**.
-4.  Set the base branch to `develop`.
-5.  Set the compare branch to your feature branch.
-6.  Add a short description explaining your changes.
-7.  Request a review from a teammate.
-8.  Merge the Pull Request into `develop` after approval.
-
-**Example:**
-
-``` text
-base: develop
-compare: feat/ml-model
-```
-
-### F. Switch Between Branches Without Losing Unfinished Work
-
-If you have uncommitted work and need to temporarily check another
-branch, use Git stash.
-
-**Step 1: Temporarily save your uncommitted changes.**
-
-``` bash
-git stash
-```
-
-**Step 2: Switch to another branch.**
-
-``` bash
-git checkout feat/other-branch
-```
-
-**Step 3: Switch back to your original branch.**
-
-``` bash
-git checkout feat/<your-branch>
-```
-
-**Step 4: Restore your previously saved changes.**
-
-``` bash
-git stash pop
-```
-
-Your previously stashed changes will be restored to your working
-directory. Check the result for conflicts before continuing.
-
-------------------------------------------------------------------------
-
-## 7. Team Collaboration Guidelines
-
-To maintain a clean and organized development workflow, every team
-member should follow these guidelines:
-
-1.  Always work on your assigned feature branch.
-2.  Never push directly to `main` or `develop`.
-3.  Fetch and merge the latest `develop` changes regularly.
-4.  Commit changes with clear and meaningful commit messages.
-5.  Test your code before pushing it to GitHub.
-6.  Resolve merge conflicts carefully without removing another
-    teammate's work.
-7.  Create Pull Requests targeting `develop`, not `main`.
-8.  Request a teammate's review before merging.
-9.  Never commit large datasets, trained models, virtual environments,
-    or unnecessary generated files.
-10. Communicate with the team before making changes that affect shared
-    files or interfaces.
-11. Keep the backend and frontend terminal commands and working
-    directories as described in Section 4.
-12. Do not commit `.env` files or secrets such as API keys and
-    passwords.
-
-------------------------------------------------------------------------
-
-## 8. Project Development Workflow
-
-The overall AquaVision development process follows this sequence:
-
-``` text
-Dataset Collection
-       |
-       v
-Data Cleaning & Preprocessing
-       |
-       v
-Exploratory Data Analysis
-       |
-       v
-Model Training (MobileNetV2 / EfficientNet)
-       |
-       v
-Model Evaluation & Validation
-       |
-       v
-Trained Model Export (.keras)
-       |
-       v
-FastAPI Backend Integration
-       |
-       v
-React Frontend Integration
-       |
-       v
-Fish Species Prediction
-       |
-       v
-Personalized Aquarium Care Recommendations
-```
-
-------------------------------------------------------------------------
-
-## 9. Technology Stack
-
-  Component                    Technology
-  ---------------------------- -----------------------------------
-  Programming Language         Python
-  Deep Learning                TensorFlow / Keras
-  Transfer Learning            MobileNetV2 / EfficientNet
-  Backend                      FastAPI
-  Frontend                     React.js
-  Data Processing              NumPy, Pandas, Pillow
-  Model Evaluation             Scikit-learn, Matplotlib, Seaborn
-  Dataset                      Kaggle
-  Model Training Environment   Google Colab (T4 GPU)
-  Version Control              Git & GitHub
-
-------------------------------------------------------------------------
-
-## 10. Important Notes & Troubleshooting
-
-### Important Notes
-
--   Make sure your Python virtual environment is activated before
-    installing dependencies or running backend scripts.
--   Run `uvicorn app.main:app --reload` from inside the `backend/`
-    directory.
--   Run `npm run dev` from inside the `frontend/` directory.
--   Keep the backend and frontend running in separate terminals.
--   The `fish_care.json` keys must match the model's `class_names` to
-    ensure correct care recommendations.
--   The trained model should be saved as `aquavision_model.keras` inside
-    the local `models/` directory.
--   Use Google Colab with a T4 GPU for model training when local GPU
-    resources are unavailable.
--   Keep the `main` branch stable and demo-ready.
--   Use `develop` as the integration branch for all completed features.
-
-### Quick Troubleshooting
-
-  -------------------------------------------------------------------------------
-  Problem                             What to check
-  ----------------------------------- -------------------------------------------
-  `uvicorn` command is not found      Activate the Python virtual environment and
-                                      confirm backend dependencies are installed.
-
-  `No module named ...`               Confirm the virtual environment is active
-                                      and run
-                                      `pip install -r backend/requirements.txt`
-                                      from the project root.
-
-  `npm` command is not found          Install Node.js (which includes npm), then
-                                      reopen the terminal.
-
-  `npm run dev` fails                 Confirm you are inside `frontend/` and have
-                                      run `npm install`.
-
-  Model file cannot be found          Confirm `aquavision_model.keras` is in the
-                                      local `models/` directory and the filename
-                                      is correct.
-
-  Frontend cannot reach the backend   Confirm both servers are running and check
-                                      that the frontend API configuration points
-                                      to the backend URL.
-
-  Git reports a merge conflict        Resolve the affected files carefully, then
-                                      stage and commit the resolution.
-  -------------------------------------------------------------------------------
-
-If a problem continues, share the full terminal error with the team
-rather than deleting files or changing shared configuration without
-checking.
-
-------------------------------------------------------------------------
-
-## 11. Project Goal
-
-The goal of AquaVision is to make aquarium fish identification and
-responsible fish care easier through artificial intelligence.
-
-By combining deep learning-based image recognition with a structured
-fish care database, AquaVision aims to help aquarium enthusiasts
-identify fish species accurately and receive reliable, species-specific
-aquarium care recommendations.
-
-**AquaVision --- Smarter Fish Recognition, Better Aquarium Care.**
+Maintained by [Poorna2241](https://github.com/Poorna2241).
