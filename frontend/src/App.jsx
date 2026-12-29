@@ -77,7 +77,7 @@ export default function App() {
       <main className="app-container">
         <section className="hero">
           <div className="hero-copy">
-            <span className="hero-kicker"><Icon name="spark" size={15}/> AI-POWERED FISH IDENTIFICATION</span>
+            <span className="hero-kicker"><Icon name="spark" size={15}/> DEEP LEARNING-BASED FISH IDENTIFICATION</span>
             <h1>Know your fish.<br/><span>Care with confidence.</span></h1>
             <p>Identify your aquarium fish from a photo and discover the care it needs to thrive.</p>
             <a className="hero-link" href="#identifier">Identify a fish <Icon name="arrow" size={17}/></a>
@@ -154,13 +154,13 @@ export default function App() {
           <h2>How it works</h2>
           <div className="how-grid">
             <div className="how-item"><span className="how-icon"><Icon name="image" size={23}/></span><div><h3>Upload a fish photo</h3><p>Choose a clear image from your device.</p></div></div>
-            <div className="how-item"><span className="how-icon"><Icon name="scan" size={23}/></span><div><h3>AI identifies the species</h3><p>Our model analyzes the image for a match.</p></div></div>
+            <div className="how-item"><span className="how-icon"><Icon name="scan" size={23}/></span><div><h3>Trained DL model identifies the species</h3><p>Our model analyzes the image for a match.</p></div></div>
             <div className="how-item"><span className="how-icon"><Icon name="book" size={23}/></span><div><h3>Explore the care guide</h3><p>See tank requirements, diet and care tips.</p></div></div>
           </div>
         </section>
       </main>
 
-      <footer className="footer"><div><a href="#top" className="footer-brand"><Icon name="fish" size={19}/> AquaVision</a><span>AI-assisted aquarium fish identification</span><a href="#identifier">Back to identifier <Icon name="arrow" size={15}/></a></div></footer>
+      <footer className="footer"><div><a href="#top" className="footer-brand"><Icon name="fish" size={19}/> AquaVision</a><span>Aquarium Fish Identification using Deep Learning</span><a href="#identifier">Back to identifier <Icon name="arrow" size={15}/></a></div></footer>
     </div>
   );
 }

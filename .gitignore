@@ -7,7 +7,7 @@ data/processed/
 !frontend/public/*.png
 
 # Large model weights (share via GitHub Releases or Google Drive)
-*.keras
+keras
 *.h5
 
 # Python environments
